@@ -17,10 +17,12 @@ export default function OnboardingScreen() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
+  const [customLocation, setCustomLocation] = useState("");
 
+  const finalLocation = location === "Other" ? customLocation : location;
   const handleFinish = () => {
-    if (selectedRole && name && location) {
-      completeOnboarding(selectedRole, name, location);
+    if (selectedRole && name && finalLocation) {
+      completeOnboarding(selectedRole, name, finalLocation);
     }
   };
 
@@ -87,10 +89,19 @@ export default function OnboardingScreen() {
                     </button>
                   ))}
                 </div>
+                {location === "Other" && (
+                  <input
+                    type="text"
+                    value={customLocation}
+                    onChange={(e) => setCustomLocation(e.target.value)}
+                    placeholder="Enter your country/location"
+                    className="w-full mt-3 p-4 rounded-xl border border-border bg-background text-foreground text-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                )}
               </div>
               <button
                 onClick={handleFinish}
-                disabled={!name || !location}
+                disabled={!name || !finalLocation}
                 className="w-full p-4 rounded-xl gradient-primary text-primary-foreground text-lg font-semibold disabled:opacity-50 transition-all hover:opacity-90"
               >
                 Get Started →

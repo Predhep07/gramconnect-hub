@@ -185,14 +185,9 @@ export const notifications: Notification[] = [
 
 export const categories = [
   { label: "All", value: "all", icon: "🏠" },
-  { label: "Agriculture", value: "Agriculture", icon: "🌾" },
+  { label: "Scheme", value: "Scheme", icon: "🏛️" },
   { label: "Education", value: "Education", icon: "📚" },
-  { label: "Healthcare", value: "Healthcare", icon: "🏥" },
-  { label: "IT & Data Entry", value: "IT & Data Entry", icon: "💻" },
-  { label: "Insurance", value: "Insurance", icon: "🛡️" },
-  { label: "Entrepreneurship", value: "Entrepreneurship", icon: "🚀" },
-  { label: "Digital Skills", value: "Digital Skills", icon: "📱" },
-  { label: "Manual Labor", value: "Manual Labor", icon: "🔨" },
+  { label: "Training", value: "Training", icon: "🎓" },
 ];
 
 export const locations = [
