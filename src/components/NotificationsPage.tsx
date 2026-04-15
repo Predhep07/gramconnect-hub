@@ -1,6 +1,7 @@
 import React from "react";
 import { useApp } from "@/lib/AppContext";
-import { Bell, Check, Info, AlertTriangle, CheckCircle } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
+import { Bell, Info, AlertTriangle, CheckCircle } from "lucide-react";
 
 const iconMap = {
   info: <Info size={20} className="text-info" />,
@@ -10,12 +11,13 @@ const iconMap = {
 
 export default function NotificationsPage() {
   const { notifications, markNotificationRead } = useApp();
+  const { t } = useLanguage();
 
   return (
     <div className="pb-24 animate-fade-in">
       <div className="p-4 bg-card border-b border-border sticky top-0 z-10">
         <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
-          <Bell size={22} /> Notifications
+          <Bell size={22} /> {t("notifications.title")}
         </h1>
       </div>
 
@@ -23,7 +25,7 @@ export default function NotificationsPage() {
         {notifications.length === 0 ? (
           <div className="text-center py-12">
             <div className="text-4xl mb-3">🔔</div>
-            <p className="text-muted-foreground">No notifications yet</p>
+            <p className="text-muted-foreground">{t("notifications.empty")}</p>
           </div>
         ) : (
           notifications.map((n) => (

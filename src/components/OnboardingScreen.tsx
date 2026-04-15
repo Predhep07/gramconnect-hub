@@ -1,28 +1,44 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useApp } from "@/lib/AppContext";
+import { useLanguage } from "@/lib/LanguageContext";
 import { UserRole } from "@/lib/types";
-import { GraduationCap, Tractor, Briefcase, ArrowRight, MapPin } from "lucide-react";
-
-const roles: { value: UserRole; label: string; icon: React.ReactNode; desc: string }[] = [
-  { value: "student", label: "Student", icon: <GraduationCap size={36} />, desc: "Find scholarships, courses & training" },
-  { value: "farmer", label: "Farmer", icon: <Tractor size={36} />, desc: "Government schemes, subsidies & support" },
-  { value: "jobseeker", label: "Job Seeker", icon: <Briefcase size={36} />, desc: "Local jobs, skill programs & careers" },
-];
-
-const locationOptions = ["Uttar Pradesh", "Bihar", "Maharashtra", "Rajasthan", "Delhi", "Other"];
+import { indianStates } from "@/lib/indianStates";
+import { GraduationCap, Tractor, Briefcase, ArrowRight, MapPin, ChevronDown } from "lucide-react";
 
 export default function OnboardingScreen() {
   const { completeOnboarding } = useApp();
+  const { t } = useLanguage();
   const [step, setStep] = useState(0);
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
-  const [customLocation, setCustomLocation] = useState("");
+  const [locationSearch, setLocationSearch] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const finalLocation = location === "Other" ? customLocation : location;
+  const roles: { value: UserRole; labelKey: string; icon: React.ReactNode; descKey: string }[] = [
+    { value: "student", labelKey: "onboarding.student", icon: <GraduationCap size={36} />, descKey: "onboarding.student.desc" },
+    { value: "farmer", labelKey: "onboarding.farmer", icon: <Tractor size={36} />, descKey: "onboarding.farmer.desc" },
+    { value: "jobseeker", labelKey: "onboarding.jobseeker", icon: <Briefcase size={36} />, descKey: "onboarding.jobseeker.desc" },
+  ];
+
+  const filteredStates = indianStates.filter((s) =>
+    s.toLowerCase().includes(locationSearch.toLowerCase())
+  );
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const handleFinish = () => {
-    if (selectedRole && name && finalLocation) {
-      completeOnboarding(selectedRole, name, finalLocation);
+    if (selectedRole && name && location) {
+      completeOnboarding(selectedRole, name, location);
     }
   };
 
@@ -31,8 +47,8 @@ export default function OnboardingScreen() {
       {step === 0 && (
         <div className="w-full max-w-md animate-fade-in text-center">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-primary-foreground mb-2">🌱 GramConnect</h1>
-            <p className="text-primary-foreground/80 text-lg">Your bridge to local opportunities</p>
+            <h1 className="text-3xl font-bold text-primary-foreground mb-2">{t("app.name")}</h1>
+            <p className="text-primary-foreground/80 text-lg">{t("app.tagline")}</p>
           </div>
           <div className="space-y-4">
             {roles.map((r) => (
@@ -45,8 +61,8 @@ export default function OnboardingScreen() {
                   {r.icon}
                 </div>
                 <div className="flex-1">
-                  <div className="font-semibold text-lg text-foreground">{r.label}</div>
-                  <div className="text-sm text-muted-foreground">{r.desc}</div>
+                  <div className="font-semibold text-lg text-foreground">{t(r.labelKey)}</div>
+                  <div className="text-sm text-muted-foreground">{t(r.descKey)}</div>
                 </div>
                 <ArrowRight size={20} className="text-muted-foreground group-hover:text-primary transition-colors" />
               </button>
@@ -58,56 +74,72 @@ export default function OnboardingScreen() {
       {step === 1 && (
         <div className="w-full max-w-md animate-fade-in">
           <div className="bg-card rounded-2xl p-8 shadow-card">
-            <h2 className="text-2xl font-bold text-foreground mb-6">Tell us about you</h2>
+            <h2 className="text-2xl font-bold text-foreground mb-6">{t("onboarding.about")}</h2>
             <div className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-2">Your Name</label>
+                <label className="block text-sm font-medium text-muted-foreground mb-2">{t("onboarding.name")}</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your name"
+                  placeholder={t("onboarding.name.placeholder")}
                   className="w-full p-4 rounded-xl border border-border bg-background text-foreground text-lg focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
-              <div>
+              <div ref={dropdownRef} className="relative">
                 <label className="block text-sm font-medium text-muted-foreground mb-2">
-                  <MapPin size={14} className="inline mr-1" />Your Location
+                  <MapPin size={14} className="inline mr-1" />{t("onboarding.location")}
                 </label>
-                <div className="grid grid-cols-2 gap-3">
-                  {locationOptions.map((loc) => (
-                    <button
-                      key={loc}
-                      onClick={() => setLocation(loc)}
-                      className={`p-3 rounded-xl border-2 text-sm font-medium transition-all ${
-                        location === loc
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border text-muted-foreground hover:border-primary/50"
-                      }`}
-                    >
-                      {loc}
-                    </button>
-                  ))}
-                </div>
-                {location === "Other" && (
+                <div className="relative">
                   <input
                     type="text"
-                    value={customLocation}
-                    onChange={(e) => setCustomLocation(e.target.value)}
-                    placeholder="Enter your country/location"
-                    className="w-full mt-3 p-4 rounded-xl border border-border bg-background text-foreground text-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    value={showDropdown ? locationSearch : location}
+                    onChange={(e) => {
+                      setLocationSearch(e.target.value);
+                      setShowDropdown(true);
+                    }}
+                    onFocus={() => {
+                      setShowDropdown(true);
+                      setLocationSearch("");
+                    }}
+                    placeholder={t("onboarding.location.placeholder")}
+                    className="w-full p-4 pr-10 rounded-xl border border-border bg-background text-foreground text-lg focus:outline-none focus:ring-2 focus:ring-primary"
                   />
+                  <ChevronDown size={20} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                </div>
+                {showDropdown && (
+                  <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                    {filteredStates.length === 0 ? (
+                      <div className="p-3 text-sm text-muted-foreground text-center">No state found</div>
+                    ) : (
+                      filteredStates.map((state) => (
+                        <button
+                          key={state}
+                          onClick={() => {
+                            setLocation(state);
+                            setLocationSearch("");
+                            setShowDropdown(false);
+                          }}
+                          className={`w-full text-left px-4 py-3 text-sm hover:bg-muted transition-colors ${
+                            location === state ? "bg-primary/10 text-primary font-medium" : "text-foreground"
+                          }`}
+                        >
+                          {state}
+                        </button>
+                      ))
+                    )}
+                  </div>
                 )}
               </div>
               <button
                 onClick={handleFinish}
-                disabled={!name || !finalLocation}
+                disabled={!name || !location}
                 className="w-full p-4 rounded-xl gradient-primary text-primary-foreground text-lg font-semibold disabled:opacity-50 transition-all hover:opacity-90"
               >
-                Get Started →
+                {t("onboarding.getstarted")}
               </button>
               <button onClick={() => setStep(0)} className="w-full text-center text-sm text-muted-foreground hover:text-foreground">
-                ← Back
+                {t("onboarding.back")}
               </button>
             </div>
           </div>
